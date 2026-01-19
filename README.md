@@ -7,6 +7,8 @@ A production-ready RESTful API service for audio transcription with **word-level
 - **Word-level timestamps**: Precise start/end times for each transcribed word
 - **High accuracy**: WhisperX with wav2vec2 alignment for superior timestamp precision
 - **GPU acceleration**: CUDA-optimized for fast transcription
+- **Job queue**: Sequential processing prevents GPU OOM errors
+- **Async API**: Submit jobs and poll for results
 - **Speaker diarization**: Optional multi-speaker identification
 - **Multiple languages**: Auto-detection or manual language specification
 - **Translation**: Translate any language to English
@@ -64,9 +66,10 @@ Once running, access the interactive API documentation:
 
 ### Endpoints
 
-#### `POST /api/v1/transcribe`
+#### `POST /api/v1/transcribe` (Sync)
 
 Upload an audio file for transcription with word-level timestamps.
+Requests are queued and processed one at a time to prevent GPU OOM.
 
 **Request**
 
@@ -170,6 +173,55 @@ Health check endpoint.
   "model_loaded": true,
   "gpu_available": true,
   "device": "cuda"
+}
+```
+
+#### `POST /api/v1/transcribe/async` (Async)
+
+Submit a transcription job and get a job ID immediately. Use for long files or high traffic.
+
+```bash
+curl -X POST "http://localhost:8000/api/v1/transcribe/async" \
+  -F "file=@long_audio.mp3"
+```
+
+**Response**
+
+```json
+{
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "status": "queued",
+  "queue_position": 2,
+  "created_at": "2025-01-18T10:30:00",
+  "audio_filename": "long_audio.mp3"
+}
+```
+
+#### `GET /api/v1/jobs/{job_id}`
+
+Poll for job status and retrieve results.
+
+```bash
+curl "http://localhost:8000/api/v1/jobs/550e8400-e29b-41d4-a716-446655440000"
+```
+
+#### `GET /api/v1/jobs/stats`
+
+Get queue statistics.
+
+```bash
+curl "http://localhost:8000/api/v1/jobs/stats"
+```
+
+**Response**
+
+```json
+{
+  "queued": 2,
+  "processing": 1,
+  "max_concurrent": 1,
+  "max_queue_size": 100,
+  "total_jobs": 15
 }
 ```
 

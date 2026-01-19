@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app import __version__
 from app.api.health import router as health_router
+from app.api.jobs import router as jobs_router
 from app.api.transcribe import router as transcribe_router
 from app.core.config import get_settings
 from app.services.transcription import get_whisperx_service
@@ -71,6 +72,7 @@ app.add_middleware(
 # Include routers
 app.include_router(health_router)
 app.include_router(transcribe_router)
+app.include_router(jobs_router)
 
 
 if __name__ == "__main__":
