@@ -1,0 +1,60 @@
+# Development docker-compose - builds from local Dockerfile
+# Usage: docker compose -f docker-compose.dev.yml up --build
+
+services:
+  whisperx-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${API_PORT:-8000}:8000"
+    environment:
+      - WHISPER_MODEL=${WHISPER_MODEL:-large-v2}
+      - COMPUTE_TYPE=${COMPUTE_TYPE:-float16}
+      - BATCH_SIZE=${BATCH_SIZE:-16}
+      - DEVICE=${DEVICE:-cuda}
+      - HF_TOKEN=${HF_TOKEN:-}
+      - MAX_AUDIO_DURATION=${MAX_AUDIO_DURATION:-3600}
+      - ENABLE_DIARIZATION=${ENABLE_DIARIZATION:-false}
+      - LOG_LEVEL=${LOG_LEVEL:-DEBUG}
+    volumes:
+      - ./uploads:/app/uploads
+      - ./models:/app/models
+      - ./cache:/app/cache
+      # Mount source for development (requires restart on changes)
+      - ./app:/app/app:ro
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    networks:
+      - whisperx-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+
+  # Optional: Cloudflared tunnel for external access
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      - TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on:
+      whisperx-api:
+        condition: service_healthy
+    networks:
+      - whisperx-network
+    profiles:
+      - tunnel
+
+networks:
+  whisperx-network:
+    driver: bridge
