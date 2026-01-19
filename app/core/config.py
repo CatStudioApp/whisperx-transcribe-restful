@@ -28,8 +28,13 @@ class Settings(BaseSettings):
     enable_diarization: bool = False
 
     # File handling
-    max_audio_duration: int = 3600  # Max audio duration in seconds (1 hour)
+    max_duration_audio_file_minutes: int = 10  # Max audio duration in minutes
     upload_dir: str = "/app/uploads"
+
+    @property
+    def max_audio_duration_seconds(self) -> int:
+        """Get max audio duration in seconds."""
+        return self.max_duration_audio_file_minutes * 60
     allowed_extensions: set[str] = {".mp3", ".wav", ".m4a", ".flac", ".ogg", ".webm", ".mp4"}
 
     # Model caching

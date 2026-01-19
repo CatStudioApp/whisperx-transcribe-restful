@@ -185,7 +185,7 @@ Health check endpoint.
 | `COMPUTE_TYPE` | `float16` | Compute type: float16, float32, int8 |
 | `BATCH_SIZE` | `16` | Processing batch size (reduce if OOM) |
 | `DEVICE` | `cuda` | Device: cuda or cpu |
-| `MAX_AUDIO_DURATION` | `3600` | Max audio duration in seconds |
+| `MAX_DURATION_AUDIO_FILE_MINUTES` | `10` | Max audio duration in minutes |
 | `ENABLE_DIARIZATION` | `false` | Enable speaker diarization by default |
 | `HF_TOKEN` | - | HuggingFace token (required for diarization) |
 | `CLOUDFLARE_TUNNEL_TOKEN` | - | Cloudflare tunnel token |

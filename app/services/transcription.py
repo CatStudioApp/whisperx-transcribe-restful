@@ -168,10 +168,11 @@ class WhisperXService:
             duration = len(audio) / 16000  # WhisperX uses 16kHz
 
             # Check duration limit
-            if duration > self.settings.max_audio_duration:
+            max_seconds = self.settings.max_audio_duration_seconds
+            if duration > max_seconds:
                 raise ValueError(
                     f"Audio duration ({duration:.1f}s) exceeds maximum "
-                    f"({self.settings.max_audio_duration}s)"
+                    f"({self.settings.max_duration_audio_file_minutes} minutes)"
                 )
 
             # Transcribe
